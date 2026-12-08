@@ -1,0 +1,31 @@
+{
+  "name": "Pega Varetas",
+  "short_name": "Pega Varetas",
+  "description": "Conte os pontos do pega-varetas: cada jogador marca as varetas que pegou e o placar sai na hora.",
+  "lang": "pt-BR",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#1b1b1d",
+  "background_color": "#1b1b1d",
+  "icons": [
+    {
+      "src": "icons/android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
