@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Conte os pontos do pega-varetas: cada jogador marca as varetas que pegou e o placar sai na hora." />
+  <meta name="theme-color" content="#1b1b1d" />
+  <meta name="color-scheme" content="light dark" />
+  <title>Pega Varetas</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16x16.png" />
+  <link rel="manifest" href="site.webmanifest" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <svg hidden>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" /></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" /></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" /></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></symbol>
+    <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M9 17h6" /></symbol>
+  </svg>
+
+  <!-- Start: names of the players -->
+  <main id="setup" class="setup" hidden>
+    <h1 class="logo" aria-label="Pega Varetas">
+      <span>Pega</span>
+      <span>Varetas!</span>
+    </h1>
+
+    <form id="setupForm" class="setup-form" novalidate>
+      <p class="setup-hint">Quem vai jogar?</p>
+      <ol id="names" class="names"></ol>
+      <button type="button" id="addName" class="link">+ Adicionar jogador</button>
+      <p id="setupError" class="error" role="alert" hidden></p>
+      <button type="submit" class="primary big">Jogar</button>
+    </form>
+
+    <div class="setup-links">
+      <button type="button" class="link muted" data-open="configDialog">Pontos e varetas</button>
+      <button type="button" class="link muted" data-open="rulesDialog">Regras</button>
+    </div>
+  </main>
+
+  <!-- Game: one player at a time -->
+  <div id="game" class="game" hidden>
+    <header class="topbar">
+      <nav id="players" class="players" aria-label="Jogadores"></nav>
+      <button type="button" class="icon-button" data-open="menuDialog" aria-label="Menu">
+        <svg><use href="#i-menu" /></svg>
+      </button>
+    </header>
+
+    <main class="board">
+      <section class="summary" aria-live="polite">
+        <div>
+          <p id="total" class="total">0 pontos</p>
+          <p class="name"><span id="playerName"></span> <span id="leader" class="leader" hidden></span></p>
+        </div>
+        <button type="button" id="editPlayer" class="icon-button" aria-label="Editar jogador">
+          <svg><use href="#i-edit" /></svg>
+        </button>
+      </section>
+
+      <ul id="colors" class="colors"></ul>
+      <p id="left" class="left"></p>
+    </main>
+  </div>
+
+  <dialog id="menuDialog" class="sheet">
+    <form method="dialog" class="menu">
+      <button value="add">Adicionar jogador</button>
+      <button value="restart">Recomeçar a partida</button>
+      <button value="config">Pontos e varetas</button>
+      <button value="rules">Regras</button>
+      <button value="clear" class="danger">Excluir todos os jogadores</button>
+      <button value="" class="muted">Fechar</button>
+    </form>
+  </dialog>
+
+  <dialog id="playerDialog">
+    <form id="playerForm" method="dialog" novalidate>
+      <h2 id="playerTitle">Jogador</h2>
+      <label class="field">
+        <span>Nome</span>
+        <input id="playerInput" name="name" maxlength="30" autocomplete="off" enterkeyhint="done" />
+      </label>
+      <p id="playerError" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" id="removePlayer" class="danger-text">Excluir</button>
+        <span class="spacer"></span>
+        <button value="cancel" formnovalidate class="ghost">Cancelar</button>
+        <button value="save" class="primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmDialog">
+    <form method="dialog">
+      <p id="confirmText"></p>
+      <div class="actions">
+        <span class="spacer"></span>
+        <button value="no" class="ghost">Não</button>
+        <button value="yes" id="confirmYes" class="danger">Sim</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="configDialog">
+    <form id="configForm" method="dialog" novalidate>
+      <h2>Pontos e varetas</h2>
+      <p class="muted small">Cada fabricante põe uma quantidade de varetas no jogo, e cada família tem sua pontuação. Ajuste aqui.</p>
+      <table class="config">
+        <thead>
+          <tr>
+            <th>Cor</th>
+            <th>Pontos</th>
+            <th>Varetas</th>
+          </tr>
+        </thead>
+        <tbody id="configRows"></tbody>
+      </table>
+      <p id="configError" class="error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" id="resetConfig" class="danger-text">Restaurar</button>
+        <span class="spacer"></span>
+        <button value="cancel" formnovalidate class="ghost">Cancelar</button>
+        <button value="save" class="primary">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rulesDialog" class="rules">
+    <form method="dialog">
+      <h2>Regras</h2>
+      <p>O pega-varetas é um jogo de habilidade para 2 a 6 pessoas. Alguém solta o feixe de varetas sobre a mesa e elas caem misturadas.</p>
+      <p>Na sua vez, cada jogador tenta tirar uma vareta de cada vez sem mexer nenhuma outra. Se outra vareta se mexer, a vez passa para o próximo. O jogo acaba quando não sobra nenhuma vareta na mesa.</p>
+      <p>Cada cor vale uma pontuação, e ganha quem somar mais pontos. A vareta preta, que é uma só, vale mais. Quem pega a preta pode usá-la para ajudar a tirar as outras.</p>
+      <table class="config">
+        <thead>
+          <tr>
+            <th>Cor</th>
+            <th>Pontos</th>
+            <th>Varetas</th>
+          </tr>
+        </thead>
+        <tbody id="rulesRows"></tbody>
+      </table>
+      <p class="muted small">A pontuação e a quantidade de cada cor mudam conforme o fabricante e a combinação da mesa. Ajuste em <b>Pontos e varetas</b>.</p>
+      <p class="muted small">Mais sobre o jogo na <a href="https://pt.wikipedia.org/wiki/Pega-varetas" target="_blank" rel="noopener">Wikipédia</a>.</p>
+      <div class="actions">
+        <span class="spacer"></span>
+        <button class="primary">Entendi</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="endDialog" class="end">
+    <form method="dialog">
+      <svg class="trophy"><use href="#i-trophy" /></svg>
+      <p id="endTitle" class="end-title"></p>
+      <p id="endText" class="end-text"></p>
+      <ol id="ranking" class="ranking"></ol>
+      <div class="actions center">
+        <button value="close" class="ghost">Ver placar</button>
+        <button value="again" class="primary">Jogar de novo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="updateBar" class="update" role="status" hidden>
+    Nova versão disponível.
+    <button type="button" id="reload" class="link">Atualizar</button>
+  </div>
+
+  <noscript>
+    <p class="noscript">O Pega Varetas precisa de JavaScript para funcionar.</p>
+  </noscript>
+
+  <script type="module" src="script.js"></script>
+</body>
+
+</html>

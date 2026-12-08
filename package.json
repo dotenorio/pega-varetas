@@ -1,68 +1,23 @@
 {
-  "name": "pegavaretas",
-  "displayName": "Pega Varetas",
-  "version": "1.4.7",
+  "name": "pega-varetas",
+  "version": "2.0.0",
   "description": "Um jeito divertido de contar seus pontos no pega varetas",
-  "main": "index.js",
-  "scripts": {
-    "start": "mobileui preview",
-    "res": "cordova-res-generator -p android -i ./res/icon.png -s ./res/splash.png -o ./res",
-    "test": "standard"
-  },
-  "author": "Fernando Migliorini Tenório",
   "license": "MIT",
-  "dependencies": {
-    "cordova-android": "^7.1.1",
-    "cordova-plugin-splashscreen": "^5.0.2",
-    "cordova-plugin-statusbar": "^2.4.2",
-    "cordova-plugin-whitelist": "^1.3.3",
-    "lodash": ">=4.17.19",
-    "mobileui": "^1.1.19"
+  "private": true,
+  "type": "module",
+  "repository": "github:dotenorio/pega-varetas",
+  "author": "Fernando Migliorini Tenório",
+  "engines": {
+    "node": ">=22"
   },
-  "cordova": {
-    "plugins": {
-      "cordova-plugin-whitelist": {},
-      "cordova-plugin-statusbar": {},
-      "cordova-plugin-splashscreen": {}
-    },
-    "platforms": [
-      "android"
-    ]
-  },
-  "standard": {
-    "globals": [
-      "MobileUI",
-      "alert",
-      "closeAlert",
-      "closeMenu",
-      "cordova",
-      "StatusBar",
-      "backPage"
-    ],
-    "ignore": [
-      "www/mobileui"
-    ],
-    "fix": true,
-    "cwd": "www/*.js"
+  "scripts": {
+    "dev": "node scripts/serve.js",
+    "test": "node --test",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix"
   },
   "devDependencies": {
-    "cordova-res-generator": "^0.4.2",
-    "standard": "^11.0.1"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/dotenorio/pega-varetas.git"
-  },
-  "keywords": [
-    "pega-varetas",
-    "varetas",
-    "mobileui",
-    "pega",
-    "cordova",
-    "app"
-  ],
-  "bugs": {
-    "url": "https://github.com/dotenorio/pega-varetas/issues"
-  },
-  "homepage": "https://github.com/dotenorio/pega-varetas#readme"
+    "eslint": "^10.16.0",
+    "neostandard": "^0.14.2"
+  }
 }
